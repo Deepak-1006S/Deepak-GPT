@@ -1,6 +1,7 @@
 import {
   BookOpenCheck,
   Bug,
+  ChevronDown,
   Code2,
   FileCode2,
   Gauge,
@@ -9,6 +10,7 @@ import {
   Settings,
   X,
 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { ChatMode } from "../types";
 
 export interface RecentConversation {
@@ -48,6 +50,29 @@ export function WorkspaceSidebar({
   onSettings,
   onClose,
 }: WorkspaceSidebarProps) {
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !profileRef.current?.contains(event.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setProfileMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileMenuOpen]);
+
   return (
     <aside className={`sidebar ${open ? "" : "collapsed"}`} aria-label="Main navigation">
       <div className="brand">
@@ -95,9 +120,59 @@ export function WorkspaceSidebar({
         <button type="button" className="side-item settings-link" onClick={onSettings}>
           <Settings size={16} /><span>Settings</span>
         </button>
-        <div className="profile">
-          <div className="avatar">UC</div>
-          <div><strong>Personal workspace</strong><span>Local developer</span></div>
+        <div className="profile-container" ref={profileRef}>
+          <button
+            type="button"
+            className="profile"
+            onClick={() => setProfileMenuOpen((open) => !open)}
+            aria-label="Open profile menu"
+            aria-expanded={profileMenuOpen}
+            aria-controls="profile-menu"
+          >
+            <img
+              className="avatar"
+              src="/images/deepak-profile-avatar.webp.jpg"
+              alt=""
+            />
+            <span className="profile-copy">
+              <strong>Deepak S.</strong>
+              <span>Personal workspace</span>
+            </span>
+            <ChevronDown
+              className={`profile-chevron ${profileMenuOpen ? "open" : ""}`}
+              size={14}
+              aria-hidden="true"
+            />
+          </button>
+          {profileMenuOpen && (
+            <section
+              className="profile-menu"
+              id="profile-menu"
+              aria-label="Profile menu"
+            >
+              <div className="profile-menu-heading">
+                <img
+                  className="avatar profile-menu-avatar"
+                  src="/images/deepak-profile-avatar.webp.jpg"
+                  alt=""
+                />
+                <div className="profile-menu-identity">
+                  <strong>Deepak S.</strong>
+                  <span>Aspiring Software Engineer</span>
+                </div>
+              </div>
+              <a
+                className="profile-menu-email"
+                href="mailto:deepak1006.dev@gmail.com"
+              >
+                deepak1006.dev@gmail.com
+              </a>
+              <div className="profile-menu-workspace">
+                <span>Workspace</span>
+                <strong>Personal workspace</strong>
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </aside>
