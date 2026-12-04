@@ -31,6 +31,10 @@ interface ErrorPayload {
   detail?: unknown;
 }
 
+type ChatLimits = Pick<HealthStatus, "max_message_chars" | "max_history_turns">;
+
+let cachedChatLimits: ChatLimits | null = null;
+
 async function readError(response: Response): Promise<string> {
   try {
     const payload = (await response.json()) as ErrorPayload;
@@ -44,14 +48,78 @@ async function readError(response: Response): Promise<string> {
 export async function fetchHealth(): Promise<HealthStatus> {
   const response = await fetch(`${API_BASE_URL}/api/health`);
   if (!response.ok) throw new Error(await readError(response));
-  return (await response.json()) as HealthStatus;
+  const status = (await response.json()) as HealthStatus;
+  if (
+    !Number.isInteger(status.max_message_chars) ||
+    status.max_message_chars < 1 ||
+    !Number.isInteger(status.max_history_turns) ||
+    status.max_history_turns < 1
+  ) {
+    throw new Error("The backend did not provide valid chat request limits.");
+  }
+  cachedChatLimits = {
+    max_message_chars: status.max_message_chars,
+    max_history_turns: status.max_history_turns,
+  };
+  return status;
+}
+
+async function getChatLimits(): Promise<ChatLimits> {
+  if (cachedChatLimits) return cachedChatLimits;
+  const health = await fetchHealth();
+  return {
+    max_message_chars: health.max_message_chars,
+    max_history_turns: health.max_history_turns,
+  };
+}
+
+function prepareHistory(
+  history: unknown,
+  currentMessage: string,
+  limits: ChatLimits,
+): ConversationTurn[] {
+  if (!Array.isArray(history)) return [];
+
+  const validTurns: ConversationTurn[] = [];
+  for (const candidate of history) {
+    if (typeof candidate !== "object" || candidate === null) continue;
+    const turn = candidate as { role?: unknown; content?: unknown };
+    if (
+      (turn.role !== "user" && turn.role !== "assistant") ||
+      typeof turn.content !== "string" ||
+      !turn.content.trim()
+    ) {
+      continue;
+    }
+
+    const content = turn.content.slice(0, limits.max_message_chars);
+    if (content.trim()) {
+      validTurns.push({ role: turn.role, content });
+    }
+  }
+
+  const latest = validTurns[validTurns.length - 1];
+  if (latest?.role === "user" && latest.content.trim() === currentMessage.trim()) {
+    validTurns.pop();
+  }
+  return validTurns.slice(-limits.max_history_turns);
+}
+
+async function requestBody(
+  request: ChatRequest | StreamChatRequest,
+): Promise<string> {
+  const limits = await getChatLimits();
+  return JSON.stringify({
+    ...request,
+    history: prepareHistory(request.history, request.message, limits),
+  });
 }
 
 export async function sendChat(request: ChatRequest): Promise<ChatResponse> {
   const response = await fetch(`${API_BASE_URL}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(request),
+    body: await requestBody(request),
   });
   if (!response.ok) throw new Error(await readError(response));
   return (await response.json()) as ChatResponse;
@@ -68,7 +136,7 @@ export async function streamChat(
       "Content-Type": "application/json",
       Accept: "text/event-stream",
     },
-    body: JSON.stringify(request),
+    body: await requestBody(request),
     signal,
   });
   if (!response.ok) throw new Error(await readError(response));

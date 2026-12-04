@@ -18,6 +18,10 @@ For another OpenAI-compatible provider, use `AI_PROVIDER=compatible` and set
 `AI_BASE_URL` to that provider's API base URL. The backend reads credentials
 from its environment only; they are never sent to the frontend. The application
 does not return generated code until a configured provider returns it.
+Set `APP_ENV=development` in the backend environment to include field and
+validation-type details in 422 responses. The default is `production`, which
+keeps validation responses generic. The frontend reads the backend's configured
+message and history limits from `/api/health`.
 
 ## Run locally
 
@@ -47,5 +51,5 @@ cd frontend
 npm run build
 npm run lint
 cd ..
-py -3 -m unittest discover -s backend\tests -v
+py -3 -m unittest backend.tests.test_chat_stream -v
 ```

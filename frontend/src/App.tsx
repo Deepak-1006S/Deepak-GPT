@@ -92,6 +92,14 @@ function makeId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+function isStoredChatMessage(value: unknown): value is ChatMessage {
+  if (typeof value !== "object" || value === null) return false;
+  const message = value as Record<string, unknown>;
+  return typeof message.id === "string" &&
+    (message.role === "user" || message.role === "assistant") &&
+    typeof message.content === "string";
+}
+
 function readConversations(): StoredConversation[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]");
@@ -100,7 +108,10 @@ function readConversations(): StoredConversation[] {
       typeof item?.id === "string" &&
       typeof item?.title === "string" &&
       Array.isArray(item?.messages),
-    );
+    ).map((conversation) => ({
+      ...conversation,
+      messages: conversation.messages.filter(isStoredChatMessage),
+    }));
   } catch {
     return [];
   }

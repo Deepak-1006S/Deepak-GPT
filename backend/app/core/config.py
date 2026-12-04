@@ -10,6 +10,7 @@ load_dotenv(ENV_PATH)
 
 class Settings:
     app_name: str = "Deepak GPT"
+    app_env: str = os.getenv("APP_ENV", "production").strip().lower()
     cors_origins: list[str] = [
         origin.strip()
         for origin in os.getenv(

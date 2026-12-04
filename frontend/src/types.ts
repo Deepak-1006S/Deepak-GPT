@@ -24,6 +24,8 @@ export interface HealthStatus {
   ai_provider_configured: boolean;
   provider: string | null;
   model: string | null;
+  max_message_chars: number;
+  max_history_turns: number;
 }
 
 export interface WorkspaceFile {

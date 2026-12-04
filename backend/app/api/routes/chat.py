@@ -49,13 +49,16 @@ async def chat_stream(payload: ChatRequest, request: Request) -> StreamingRespon
         except AppError as exc:
             logger.warning("AI stream failed (%s): %s", exc.code, exc.message)
             yield sse_event("error", {"code": exc.code, "message": exc.message})
-        except Exception:
-            logger.exception("Unexpected error while streaming AI response")
+        except Exception as exc:
+            logger.error(
+                "Unexpected error while streaming AI response (%s)",
+                type(exc).__name__,
+            )
             yield sse_event(
                 "error",
                 {
                     "code": "internal_error",
-                    "message": "An unexpected streaming error occurred. Check the backend log.",
+                    "message": "An unexpected streaming error occurred. Try again shortly.",
                 },
             )
 
