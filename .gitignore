@@ -1,0 +1,17 @@
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/

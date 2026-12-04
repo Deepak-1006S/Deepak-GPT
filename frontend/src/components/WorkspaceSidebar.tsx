@@ -1,0 +1,105 @@
+import {
+  BookOpenCheck,
+  Bug,
+  Code2,
+  FileCode2,
+  Gauge,
+  MessageSquare,
+  Plus,
+  Settings,
+  X,
+} from "lucide-react";
+import type { ChatMode } from "../types";
+
+export interface RecentConversation {
+  id: string;
+  title: string;
+  updatedAt: number;
+}
+
+interface WorkspaceSidebarProps {
+  open: boolean;
+  mode: ChatMode;
+  activeConversationId: string;
+  conversations: RecentConversation[];
+  onNewChat: () => void;
+  onSelectMode: (mode: ChatMode) => void;
+  onSelectConversation: (id: string) => void;
+  onSettings: () => void;
+  onClose: () => void;
+}
+
+const modes: Array<{ value: ChatMode; label: string; icon: typeof Code2 }> = [
+  { value: "generate", label: "Code Assistant", icon: Code2 },
+  { value: "debug", label: "Code Debugger", icon: Bug },
+  { value: "explain", label: "Code Explainer", icon: BookOpenCheck },
+  { value: "optimize", label: "Code Optimizer", icon: Gauge },
+  { value: "convert", label: "Code Converter", icon: FileCode2 },
+];
+
+export function WorkspaceSidebar({
+  open,
+  mode,
+  activeConversationId,
+  conversations,
+  onNewChat,
+  onSelectMode,
+  onSelectConversation,
+  onSettings,
+  onClose,
+}: WorkspaceSidebarProps) {
+  return (
+    <aside className={`sidebar ${open ? "" : "collapsed"}`} aria-label="Main navigation">
+      <div className="brand">
+        <div className="brand-mark"><Code2 size={18} /></div>
+        <div className="brand-name"><strong>Deepak</strong><span>GPT</span></div>
+        <button type="button" className="subtle-icon sidebar-close" onClick={onClose} aria-label="Collapse sidebar">
+          <X size={16} />
+        </button>
+      </div>
+      <button type="button" className="new-chat" onClick={onNewChat}>
+        <Plus size={16} /> New Chat
+      </button>
+      <nav className="side-nav" aria-label="AI coding modes">
+        <span className="nav-label">ASSISTANT</span>
+        {modes.map(({ value, label, icon: Icon }) => (
+          <button
+            type="button"
+            key={value}
+            className={`side-item ${mode === value ? "active" : ""}`}
+            onClick={() => onSelectMode(value)}
+          >
+            <Icon size={16} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
+      <section className="recent">
+        <div className="recent-heading"><span className="nav-label">RECENT CHATS</span></div>
+        {conversations.length === 0 ? (
+          <p className="empty-recent">Your conversations will appear here.</p>
+        ) : conversations.map((conversation) => (
+          <button
+            type="button"
+            key={conversation.id}
+            className={`recent-item ${activeConversationId === conversation.id ? "active" : ""}`}
+            onClick={() => onSelectConversation(conversation.id)}
+            title={conversation.title}
+          >
+            <MessageSquare size={14} />
+            <span>{conversation.title}</span>
+          </button>
+        ))}
+      </section>
+      <div className="sidebar-footer">
+        <button type="button" className="side-item settings-link" onClick={onSettings}>
+          <Settings size={16} /><span>Settings</span>
+        </button>
+        <div className="profile">
+          <div className="avatar">UC</div>
+          <div><strong>Personal workspace</strong><span>Local developer</span></div>
+        </div>
+      </div>
+    </aside>
+  );
+}
