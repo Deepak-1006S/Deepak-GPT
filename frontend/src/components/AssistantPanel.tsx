@@ -108,8 +108,8 @@ export function AssistantPanel({
         {messages.length === 0 ? (
           <div className="assistant-welcome">
             <div className="welcome-mark"><Sparkles size={19} /></div>
-            <h2>Your Personal Coding Assistant</h2>
-            <p>Generate, debug, understand, and improve code across multiple programming languages.</p>
+            <h1>Deepak GPT AI Coding Assistant</h1>
+            <p>Deepak GPT is an AI-powered coding chat workspace to generate, debug, explain, optimize, and convert code across programming languages.</p>
             <div className="suggestions">
               {suggestions.map((suggestion) => (
                 <button type="button" key={suggestion.label} onClick={() => onSuggestion(suggestion)}>

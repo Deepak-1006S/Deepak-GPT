@@ -559,7 +559,7 @@ button:disabled { cursor: not-allowed; opacity: .46; }
 .assistant-messages { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .assistant-welcome { display: flex; flex-direction: column; align-items: center; padding: 42px 18px 20px; text-align: center; }
 .welcome-mark { display: grid; width: 38px; height: 38px; place-items: center; color: var(--accent); background: var(--accent-bg); border: 1px solid var(--border); border-radius: 10px; }
-.assistant-welcome h2 { max-width: 310px; margin: 16px 0 6px; font-size: 17px; font-weight: 640; letter-spacing: -.3px; }
+.assistant-welcome h1 { max-width: 310px; margin: 16px 0 6px; font-size: 17px; font-weight: 640; letter-spacing: -.3px; }
 .assistant-welcome > p { max-width: 300px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
 .suggestions { display: flex; flex-direction: column; width: 100%; gap: 6px; margin-top: 24px; }
 .suggestions button {
@@ -782,7 +782,7 @@ button:disabled { cursor: not-allowed; opacity: .46; }
   .editor-action.clear-editor, .toolbar-divider { display: none; }
   .editor-file-label { gap: 5px; font-size: 9px; }
   .assistant-welcome { padding: 26px 13px 15px; }
-  .assistant-welcome h2 { font-size: 16px; }
+  .assistant-welcome h1 { font-size: 16px; }
   .composer { padding: 8px; }
   .composer textarea { min-height: 70px; }
   .code-block pre { font-size: 9px; }
