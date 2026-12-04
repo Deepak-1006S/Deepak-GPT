@@ -69,16 +69,16 @@ class AIService:
 
         if settings.ai_provider == "openai":
             base_url = settings.ai_base_url or "https://api.openai.com/v1"
-        elif settings.ai_provider in {"compatible", "gemini"}:
+        elif settings.ai_provider in {"compatible", "gemini", "groq"}:
             if not settings.ai_base_url:
                 raise AIConfigurationError(
-                    "AI_BASE_URL is required for Gemini or an OpenAI-compatible provider."
+                    "AI_BASE_URL is required for Gemini, Groq, or an OpenAI-compatible provider."
                 )
             base_url = settings.ai_base_url
         else:
             raise AIConfigurationError(
                 f"Unsupported AI_PROVIDER '{settings.ai_provider}'. "
-                "Use 'openai', 'gemini', or 'compatible'."
+                "Use 'openai', 'gemini', 'groq', or 'compatible'."
             )
         return f"{base_url}/chat/completions"
 

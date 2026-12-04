@@ -1,11 +1,13 @@
-import { Check, Copy, Download, FileInput } from "lucide-react";
+import { Check, Copy, Download, FileInput, Play } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { CodeExecutionPanel } from "./CodeExecutionPanel";
 
 interface CodeBlockProps {
   code: string;
   language: string;
   baseName: string;
   onInsert?: (code: string) => void;
+  executionDisabled?: boolean;
 }
 
 const extensions: Record<string, string> = {
@@ -23,8 +25,15 @@ const extensions: Record<string, string> = {
   shell: "sh",
 };
 
-export function CodeBlock({ code, language, baseName, onInsert }: CodeBlockProps) {
+export function CodeBlock({
+  code,
+  language,
+  baseName,
+  onInsert,
+  executionDisabled = false,
+}: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
+  const [executionOpen, setExecutionOpen] = useState(false);
 
   const copyCode = async () => {
     await navigator.clipboard.writeText(code);
@@ -64,11 +73,22 @@ export function CodeBlock({ code, language, baseName, onInsert }: CodeBlockProps
         <div>
           <button type="button" onClick={copyCode} aria-label="Copy code">
             {copied ? <Check size={15} /> : <Copy size={15} />}
-            {copied ? "Copied" : "Copy"}
+            {copied ? "Copied" : "Copy Code"}
           </button>
           <button type="button" onClick={downloadCode} aria-label="Download code">
             <Download size={15} />
-            Download
+            Download Code
+          </button>
+          <button
+            type="button"
+            onClick={() => setExecutionOpen((open) => !open)}
+            aria-label="Run code"
+            aria-expanded={executionOpen}
+            disabled={executionDisabled}
+            title={executionDisabled ? "Wait until code generation is complete" : "Run this code block"}
+          >
+            <Play size={15} />
+            Run Code
           </button>
           {onInsert && (
             <button type="button" onClick={() => onInsert(code)} aria-label="Insert code into editor">
@@ -83,6 +103,9 @@ export function CodeBlock({ code, language, baseName, onInsert }: CodeBlockProps
           {highlightLine(line, index)}{"\n"}
         </span>
       ))}</code></pre>
+      {executionOpen && !executionDisabled && (
+        <CodeExecutionPanel code={code} language={language} />
+      )}
     </div>
   );
 }

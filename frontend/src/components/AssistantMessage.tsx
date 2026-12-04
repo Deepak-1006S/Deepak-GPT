@@ -53,6 +53,7 @@ export function AssistantMessage({
                 code={part.value}
                 baseName={`deepak-gpt-${messageIndex}-${index}`}
                 onInsert={onInsertCode}
+                executionDisabled={streaming}
               />
             );
           }

@@ -1,4 +1,10 @@
-import type { ChatMode, ConversationTurn, HealthStatus } from "./types";
+import type {
+  ChatMode,
+  CodeExecutionRequest,
+  CodeExecutionResponse,
+  ConversationTurn,
+  HealthStatus,
+} from "./types";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
@@ -123,6 +129,23 @@ export async function sendChat(request: ChatRequest): Promise<ChatResponse> {
   });
   if (!response.ok) throw new Error(await readError(response));
   return (await response.json()) as ChatResponse;
+}
+
+export async function executeCode(
+  request: CodeExecutionRequest,
+  signal?: AbortSignal,
+): Promise<CodeExecutionResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/code/execute`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(request),
+    signal,
+  });
+  if (!response.ok) throw new Error(await readError(response));
+  return (await response.json()) as CodeExecutionResponse;
 }
 
 export async function streamChat(

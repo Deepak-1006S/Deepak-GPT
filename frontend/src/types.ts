@@ -1,4 +1,5 @@
 export type ChatMode = "generate" | "debug" | "explain" | "optimize" | "convert";
+export type ExecutionLanguage = "python" | "javascript" | "c" | "cpp" | "java" | "php";
 
 export interface ConversationTurn {
   role: "user" | "assistant";
@@ -26,6 +27,23 @@ export interface HealthStatus {
   model: string | null;
   max_message_chars: number;
   max_history_turns: number;
+}
+
+export interface CodeExecutionRequest {
+  language: ExecutionLanguage;
+  code: string;
+  stdin: string;
+}
+
+export interface CodeExecutionResponse {
+  status: "queued" | "running" | "completed" | "failed";
+  execution_status: string;
+  stdout: string | null;
+  stderr: string | null;
+  compile_output: string | null;
+  execution_time: string | null;
+  memory: number | null;
+  message: string | null;
 }
 
 export interface WorkspaceFile {

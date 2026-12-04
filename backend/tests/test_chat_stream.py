@@ -215,6 +215,21 @@ class ChatStreamTests(unittest.TestCase):
                 "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
             )
 
+    def test_groq_configuration_uses_configured_openai_compatible_endpoint(self):
+        with (
+            patch.object(settings, "ai_provider", "groq"),
+            patch.object(settings, "ai_model", "openai/gpt-oss-20b"),
+            patch.object(settings, "ai_api_key", "private-test-key"),
+            patch.object(
+                settings, "ai_base_url", "https://api.groq.com/openai/v1"
+            ),
+        ):
+            self.assertTrue(settings.ai_provider_configured)
+            self.assertEqual(
+                ai_service_module.ai_service._endpoint(),
+                "https://api.groq.com/openai/v1/chat/completions",
+            )
+
     def test_stream_404_explains_endpoint_and_model_mismatch(self):
         async def provider(_request):
             return httpx.Response(404)
