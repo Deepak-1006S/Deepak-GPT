@@ -606,9 +606,19 @@ function App() {
             </button>
           )}
           <div className="workspace-title">
-            <strong>Deepak GPT</strong>
-            <small>Personal workspace <span>/</span> {activeFile?.name || "No file open"}</small>
-          </div>
+  <h1
+    style={{
+      margin: 0,
+      font: "inherit",
+      fontWeight: 700,
+    }}
+  >
+    Welcome to Deepak GPT
+  </h1>
+  <small>
+    Personal workspace <span>/</span> {activeFile?.name || "No file open"}
+  </small>
+</div>
           <div className="topbar-actions">
             <button type="button" className="top-action" onClick={startNewChat}>
               <Plus size={15} /> New chat
