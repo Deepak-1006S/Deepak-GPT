@@ -1,12 +1,14 @@
-# Deepak GPT 🤖
+# Deepak GPT – AI Coding Assistant
 
-**An AI-powered coding assistant built to help developers write, understand, debug, and improve code.**
+**Deepak GPT is an AI-powered coding assistant built by Deepak S. to help developers generate, debug, explain, optimize, and convert code using AI.**
 
-Deepak GPT combines a modern React + TypeScript frontend with a FastAPI backend and Groq-powered AI inference to deliver responsive AI coding assistance.
+Deepak GPT is a developer-focused AI application featuring a React + TypeScript frontend, FastAPI backend, and Groq-powered AI inference.
 
-🌐 **Live Demo:** https://deepak-gpt-livid.vercel.app  
-🔗 **Backend API:** https://deepak-gpt-onot.onrender.com  
+🌐 **Official Website:** https://deepak-gpt-livid.vercel.app/
+
 📦 **GitHub Repository:** https://github.com/Deepak-1006S/Deepak-GPT
+
+🔗 **Backend API:** https://deepak-gpt-onot.onrender.com
 
 ---
 
